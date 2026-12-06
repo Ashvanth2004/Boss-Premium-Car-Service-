@@ -1,0 +1,49 @@
+server:
+  port: ${SERVER_PORT:8080}
+
+spring:
+  application:
+    name: autocare-backend
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/autocare_db?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC}
+    username: ${DB_USERNAME:root}
+    password: ${DB_PASSWORD:}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    open-in-view: false
+    properties:
+      hibernate:
+        format_sql: false
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    baseline-on-migrate: true
+
+autocare:
+  jwt:
+    secret: ${AUTOCARE_JWT_SECRET:autocare-local-dev-jwt-secret-key-minimum-32-bytes-change-in-prod}
+    access-token-expiration-ms: ${AUTOCARE_JWT_ACCESS_EXP_MS:900000}
+    refresh-token-expiration-ms: ${AUTOCARE_JWT_REFRESH_EXP_MS:604800000}
+  cors:
+    allowed-origins: ${AUTOCARE_CORS_ORIGINS:http://localhost:5173,http://localhost:3000}
+  rate-limit:
+    login-max-attempts: ${AUTOCARE_LOGIN_RATE_LIMIT:5}
+    login-window-seconds: ${AUTOCARE_LOGIN_WINDOW_SEC:60}
+    public-max-requests: ${AUTOCARE_PUBLIC_RATE_LIMIT:60}
+    public-window-seconds: ${AUTOCARE_PUBLIC_WINDOW_SEC:60}
+  bootstrap:
+    admin:
+      enabled: ${AUTOCARE_ADMIN_BOOTSTRAP_ENABLED:true}
+      username: ${AUTOCARE_ADMIN_USERNAME:}
+      email: ${AUTOCARE_ADMIN_EMAIL:}
+      password: ${AUTOCARE_ADMIN_PASSWORD:}
+      full-name: ${AUTOCARE_ADMIN_FULLNAME:System Administrator}
+
+logging:
+  level:
+    com.autocare: INFO
+    org.springframework.security: WARN

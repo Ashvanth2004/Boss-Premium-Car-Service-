@@ -1,0 +1,29 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:autocare_test;MODE=MySQL;DATABASE_TO_LOWER=TRUE;CASE_INSENSITIVE_IDENTIFIERS=TRUE;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+
+autocare:
+  jwt:
+    secret: test-autocare-jwt-secret-key-at-least-32-characters-long-2026
+    access-token-expiration-ms: 900000
+    refresh-token-expiration-ms: 604800000
+  rate-limit:
+    login-max-attempts: 5
+    login-window-seconds: 60
+    public-max-requests: 200
+    public-window-seconds: 60
+  bootstrap:
+    admin:
+      enabled: false

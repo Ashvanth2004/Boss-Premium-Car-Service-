@@ -1,0 +1,25 @@
+# Build outputs & dependencies
+backend/target/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# Local H2 database files
+data/
+backend/data/
+*.mv.db
+*.trace.db
+
+# Environment & secrets
+.env
+.env.local
+.env.*.local
+backend/.env
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+*.iml
+.vscode/

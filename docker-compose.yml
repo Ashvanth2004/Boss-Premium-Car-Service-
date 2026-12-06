@@ -1,0 +1,57 @@
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: autocare-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: autocare_db
+      MYSQL_USER: ${DB_USERNAME:-autocare_user}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-autocare_db_pass_change_me}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-autocare_root_pass_change_me}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: autocare-backend
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SERVER_PORT: 8080
+      DB_URL: jdbc:mysql://mysql:3306/autocare_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USERNAME: ${DB_USERNAME:-autocare_user}
+      DB_PASSWORD: ${DB_PASSWORD:-autocare_db_pass_change_me}
+      AUTOCARE_JWT_SECRET: ${AUTOCARE_JWT_SECRET:-replace-with-secure-64-char-random-secret-for-production-deploy}
+      AUTOCARE_CORS_ORIGINS: http://localhost:3000,http://localhost:5173
+      AUTOCARE_ADMIN_BOOTSTRAP_ENABLED: "true"
+      AUTOCARE_ADMIN_USERNAME: ${AUTOCARE_ADMIN_USERNAME:-admin}
+      AUTOCARE_ADMIN_EMAIL: ${AUTOCARE_ADMIN_EMAIL:-admin@autocare.local}
+      AUTOCARE_ADMIN_PASSWORD: ${AUTOCARE_ADMIN_PASSWORD:-ChangeMe@2026!}
+      AUTOCARE_ADMIN_FULLNAME: ${AUTOCARE_ADMIN_FULLNAME:-AutoCare Chief Admin}
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: autocare-frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "3000:80"
+
+volumes:
+  mysql_data:
