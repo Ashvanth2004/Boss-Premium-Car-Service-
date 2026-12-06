@@ -9,22 +9,24 @@ export const publicApi = {
       .get(`/api/public/vehicles/${encodeURIComponent(vehicleNumber)}/history`, {
         params: { bookingReference },
       })
-      .then((r) => r.data),
+      .then((r) => (Array.isArray(r.data) ? r.data : [])),
 
   listServices: (vehicleType) =>
     publicClient
       .get('/api/public/services', { params: vehicleType ? { vehicleType } : {} })
-      .then((r) => r.data),
+      .then((r) => (Array.isArray(r.data) ? r.data : [])),
 
   listServiceCenters: () =>
-    publicClient.get('/api/public/service-centers').then((r) => r.data),
+    publicClient
+      .get('/api/public/service-centers')
+      .then((r) => (Array.isArray(r.data) ? r.data : [])),
 
   getSlots: (serviceCenterId, date) =>
     publicClient
       .get('/api/public/slots', {
         params: { ...(serviceCenterId ? { serviceCenterId } : {}), date },
       })
-      .then((r) => r.data),
+      .then((r) => (Array.isArray(r.data) ? r.data : [])),
 
   createBooking: (payload) =>
     publicClient.post('/api/public/bookings', payload).then((r) => r.data),
